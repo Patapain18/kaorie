@@ -738,7 +738,9 @@ function initSearch() {
         renderResults(input.value);
     }
     function closeSearch() {
+        const focusDedans = overlay.contains(document.activeElement);
         overlay.classList.remove('open');
+        if (focusDedans) trigger.focus({ preventScroll: true });   // le focus revient sur la loupe (06/12/2026)
         input.value = '';
         results.innerHTML = ''; 
     }
@@ -829,6 +831,49 @@ if (document.readyState === 'loading') {
 
 
 /* ======================================================================
+   14 bis. FENÊTRES PAR-DESSUS LA PAGE : LE CLAVIER RESTE DEDANS
+   Quand le tiroir du panier, le menu ou la gravure s'ouvre, le reste de la
+   page devient « inerte » (ni clic, ni Tab, ni lecteur d'écran) et le focus
+   entre dans la fenêtre ; à la fermeture, tout revient et le focus retourne
+   là où il était. Ajouté le 06/12/2026 (au Tab, on partait derrière).
+   =================================================================== */
+
+const fenetresOuvertes = [];
+
+// retour : où rendre le focus à la fermeture (par défaut, l'élément qui l'avait ;
+// Safari ne donne pas le focus à un bouton cliqué à la souris).
+function ouvrirFenetre(fenetre, gardes, cibleDuFocus, retour) {
+    if (!fenetre || fenetresOuvertes.some(f => f.fenetre === fenetre)) return;
+    const actifs = [fenetre, ...(gardes || [])].filter(Boolean);
+    const rendusInertes = [];
+    document.querySelectorAll('body > *').forEach(el => {
+        if (el.tagName === 'SCRIPT' || el.inert) return;
+        if (actifs.some(a => a === el || el.contains(a))) return;
+        el.inert = true;
+        rendusInertes.push(el);
+    });
+    fenetresOuvertes.push({ fenetre, avant: retour || document.activeElement, rendusInertes });
+    if (cibleDuFocus) {
+        // Deux essais : sur une page encore lente à charger, le premier peut se perdre (vu dans WebKit).
+        const essayer = () => {
+            const ouverte = fenetresOuvertes.some(f => f.fenetre === fenetre);
+            if (ouverte && !fenetre.contains(document.activeElement)) cibleDuFocus.focus({ preventScroll: true });
+        };
+        setTimeout(essayer, 60);
+        setTimeout(essayer, 400);
+    }
+}
+
+function fermerFenetre(fenetre) {
+    const i = fenetresOuvertes.findIndex(f => f.fenetre === fenetre);
+    if (i < 0) return;
+    const { avant, rendusInertes } = fenetresOuvertes.splice(i, 1)[0];
+    rendusInertes.forEach(el => { el.inert = false; });
+    if (avant && avant !== document.body && document.contains(avant)) avant.focus({ preventScroll: true });
+}
+
+
+/* ======================================================================
    15. MENU BURGER (alternatif)
    Panneau de navigation overlay (peu utilisé)
    =================================================================== */
@@ -838,18 +883,23 @@ function initBurgerMenu() {
     const panel  = document.getElementById('menu-panel');
     const close  = document.getElementById('menu-close');
     if (!toggle || !panel) return;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-label', 'Menu');
 
     function openMenu() {
         panel.classList.add('open');
         toggle.classList.add('active');
-        toggle.innerHTML = '&times;'; 
+        toggle.innerHTML = '&times;';
         document.documentElement.classList.add('menu-open');
+        ouvrirFenetre(panel, [], close, toggle);
     }
     function closeMenu() {
         panel.classList.remove('open');
         toggle.classList.remove('active');
-        toggle.innerHTML = '&#9776;'; 
+        toggle.innerHTML = '&#9776;';
         document.documentElement.classList.remove('menu-open');
+        fermerFenetre(panel);
     }
     function toggleMenu() {
         if (panel.classList.contains('open')) closeMenu();
@@ -1011,6 +1061,9 @@ function initCartDrawer() {
     const drawer = document.createElement('aside');
     drawer.id = 'cart-drawer';
     drawer.className = 'cart-drawer';
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-modal', 'true');
+    drawer.setAttribute('aria-label', 'Panier');
     drawer.innerHTML = `
         <button class="cart-drawer-close" id="cart-drawer-close" aria-label="Fermer le panier">&times;</button>
         <div class="cart-header">
@@ -1057,11 +1110,13 @@ function setupCartDrawerHandlers() {
         drawer.classList.add('open');
         backdrop.classList.add('open');
         document.documentElement.classList.add('cart-open');
+        ouvrirFenetre(drawer, [backdrop], closeBtn);
     }
     function closeDrawer() {
         drawer.classList.remove('open');
         backdrop.classList.remove('open');
         document.documentElement.classList.remove('cart-open');
+        fermerFenetre(drawer);
     }
 
     window.openCartDrawer = openDrawer;
@@ -1118,6 +1173,9 @@ function initEngravingModal() {
     const modal = document.createElement('div');
     modal.id = 'engraving-modal';
     modal.className = 'engraving-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Gravure personnalisée');
     modal.innerHTML = `
         <button class="modal-close" id="engraving-close" aria-label="Fermer">&times;</button>
         <h3><em>Gravure personnalisée</em></h3>
@@ -1237,12 +1295,16 @@ function openEngravingModal() {
 
     modal.classList.add('open');
     backdrop.classList.add('open');
-    setTimeout(() => input?.focus(), 300);
+    const declencheur = document.activeElement && document.activeElement !== document.body
+        ? document.activeElement : document.querySelector('button[aria-label="Modifier"]');
+    ouvrirFenetre(modal, [backdrop], input, declencheur);
 }
 
 function closeEngravingModal() {
-    document.getElementById('engraving-modal')?.classList.remove('open');
+    const modal = document.getElementById('engraving-modal');
+    modal?.classList.remove('open');
     document.getElementById('engraving-backdrop')?.classList.remove('open');
+    fermerFenetre(modal);
 }
 
 function getCurrentPageProduct() {
