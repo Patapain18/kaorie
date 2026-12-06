@@ -1069,7 +1069,8 @@ function initCartDrawer() {
     backdrop.className = 'cart-backdrop';
     document.body.appendChild(backdrop);
 
-    const drawer = document.createElement('aside');
+    // Un <div> : le rôle « dialog » n'est pas permis sur un <aside> (axe, 06/12/2026).
+    const drawer = document.createElement('div');
     drawer.id = 'cart-drawer';
     drawer.className = 'cart-drawer';
     drawer.setAttribute('role', 'dialog');

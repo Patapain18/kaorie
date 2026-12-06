@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="version" content="2026-12-06-1601">
+    <meta name="version" content="2026-12-06-1627">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Boisson — Kaorie</title>
     <link rel="icon" href="images/logo.png?v=20260922">
@@ -251,11 +251,15 @@ html.loader-active, html.loader-active body { overflow: hidden; height: 100%; }
     transform: translateX(-15px);
     opacity: 0;
     pointer-events: none;
-    visibility: hidden;   /* fermée : hors du parcours au Tab (06/12/2026) */
+    /* Fermée : hors du parcours au Tab (06/12/2026), mais seulement à la fin
+       du fondu (le délai de visibility). Ouverte : visible tout de suite
+       (transition-delay: 0s), sinon le focus n'y entrait pas quand la page
+       était occupée (le même schéma pour le menu, le panier et la gravure). */
+    visibility: hidden;
     transition:
         transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
         opacity 0.3s ease,
-        visibility 0.55s;
+        visibility 0s linear 0.55s;
 }
 
 .search-overlay.open {
@@ -263,6 +267,7 @@ html.loader-active, html.loader-active body { overflow: hidden; height: 100%; }
     opacity: 1;
     pointer-events: auto;
     visibility: visible;
+    transition-delay: 0s;
 }
 
 .search-input-wrap {
@@ -449,15 +454,17 @@ html.loader-active, html.loader-active body { overflow: hidden; height: 100%; }
     opacity: 0;
     pointer-events: none;
     /* Fermé, il sort aussi du parcours au Tab (visibility), mais seulement
-       à la fin du fondu : visibility suit la transition (06/12/2026). */
+       à la fin du fondu ; ouvert, il est visible tout de suite (06/12/2026,
+       voir .search-overlay). */
     visibility: hidden;
-    transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.5s;
+    transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.5s;
 }
 
 .menu-panel.open {
     opacity: 1;
     pointer-events: auto;
     visibility: visible;
+    transition-delay: 0s;
 }
 
 .menu-close {
@@ -837,12 +844,13 @@ html.menu-open, html.menu-open body { overflow: hidden; }
     flex-direction: column;
     z-index: 100;
     transform: translateX(100%);
-    visibility: hidden;   /* fermé : hors du parcours au Tab (06/12/2026) */
-    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0.5s;
+    visibility: hidden;   /* fermé : hors du parcours au Tab, après la glissade (06/12/2026, voir .search-overlay) */
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0s linear 0.5s;
 }
 .cart-drawer.open {
     transform: translateX(0);
     visibility: visible;
+    transition-delay: 0s;
 }
 
 .cart-drawer-close {
@@ -942,14 +950,15 @@ html.menu-open, html.menu-open body { overflow: hidden; }
     z-index: 110;
     opacity: 0;
     pointer-events: none;
-    visibility: hidden;   /* fermée : hors du parcours au Tab (06/12/2026) */
-    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    visibility: hidden;   /* fermée : hors du parcours au Tab, après le fondu (06/12/2026, voir .search-overlay) */
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0s linear 0.5s;
 }
 .engraving-modal.open {
     opacity: 1;
     pointer-events: auto;
     visibility: visible;
     transform: translate(-50%, -50%) scale(1);
+    transition-delay: 0s;
 }
 
 .engraving-modal .modal-close {
@@ -1395,6 +1404,7 @@ html.menu-open, html.menu-open body { overflow: hidden; }
         animation-iteration-count: 1 !important;
         animation-delay: 0ms !important;
         transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
         scroll-behavior: auto !important;
     }
 }
