@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="version" content="2026-09-22-1626">
+    <meta name="version" content="2026-12-06-1519">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Boisson vue produit — Kaorie</title>
     <link rel="icon" href="images/logo.png?v=20260922">
@@ -1470,8 +1470,11 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 /* Sur grand écran la fiche tient dans la fenêtre : on fige la hauteur
    pour éviter une barre de défilement inutile. En dessous, le contenu est
    plus haut que l'écran — figer la hauteur rendait le bas de la fiche
-   (le bouton « Ajouter au panier ») impossible à atteindre. */
-@media (min-width: 761px) {
+   (le bouton « Ajouter au panier ») impossible à atteindre.
+   « Grand écran » = large ET assez haut : un téléphone couché (844 × 390)
+   est large mais bas, et le prix et le bouton y sortaient de l'écran sans
+   pouvoir défiler (corrigé le 06/12/2026 ; 1366 × 657 tient, mesuré). */
+@media (min-width: 761px) and (min-height: 650px) {
     body.has-catalog-bg:not(.has-top-grid),
     body[data-product],
     html:has(body.has-catalog-bg:not(.has-top-grid)),
