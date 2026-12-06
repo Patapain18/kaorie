@@ -809,27 +809,17 @@ function initSearch() {
     if (!initSearch.docWired) {
         initSearch.docWired = true;
 
+        // Clic dehors et Échap passent par closeSearch(), qui rend le focus à
+        // la loupe s'il était dans la recherche (06/12/2026 : avant, Échap le
+        // laissait sur un champ caché, donc perdu).
         document.addEventListener('click', (e) => {
-            const ov = document.getElementById('search-overlay');
-            const tr = document.querySelector('.search-icon');
-            if (!ov || !ov.classList.contains('open')) return;
-            if (ov.contains(e.target) || (tr && tr.contains(e.target))) return;
-            ov.classList.remove('open');
-            const inp = document.getElementById('search-input');
-            if (inp) { inp.value = ''; }
-            const res = document.getElementById('search-results');
-            if (res) res.innerHTML = '';
+            if (!overlay.classList.contains('open')) return;
+            if (overlay.contains(e.target) || trigger.contains(e.target)) return;
+            closeSearch();
         });
 
         document.addEventListener('keydown', (e) => {
-            const ov = document.getElementById('search-overlay');
-            if (e.key === 'Escape' && ov && ov.classList.contains('open')) {
-                ov.classList.remove('open');
-                const inp = document.getElementById('search-input');
-                if (inp) inp.value = '';
-                const res = document.getElementById('search-results');
-                if (res) res.innerHTML = '';
-            }
+            if (e.key === 'Escape' && overlay.classList.contains('open')) closeSearch();
         });
     }
 }
@@ -853,8 +843,14 @@ const fenetresOuvertes = [];
 
 // retour : où rendre le focus à la fermeture (par défaut, l'élément qui l'avait ;
 // Safari ne donne pas le focus à un bouton cliqué à la souris).
-function ouvrirFenetre(fenetre, gardes, cibleDuFocus, retour) {
+// fermer : la fonction qui ferme cette fenêtre (classes, icône…).
+function ouvrirFenetre(fenetre, gardes, cibleDuFocus, retour, fermer) {
     if (!fenetre || fenetresOuvertes.some(f => f.fenetre === fenetre)) return;
+    // Une seule fenêtre à la fois : la nouvelle ferme d'abord les autres.
+    // Sinon deux fenêtres se rendaient inertes l'une l'autre et plus rien ne
+    // répondait (gravure confirmée, puis menu ouvert dans les 400 ms avant
+    // l'ouverture du panier ; trouvé à la relecture du 06/12/2026).
+    fenetresOuvertes.slice().forEach(f => (f.fermer ? f.fermer() : fermerFenetre(f.fenetre)));
     const actifs = [fenetre, ...(gardes || [])].filter(Boolean);
     const rendusInertes = [];
     document.querySelectorAll('body > *').forEach(el => {
@@ -863,7 +859,7 @@ function ouvrirFenetre(fenetre, gardes, cibleDuFocus, retour) {
         el.inert = true;
         rendusInertes.push(el);
     });
-    fenetresOuvertes.push({ fenetre, avant: retour || document.activeElement, rendusInertes });
+    fenetresOuvertes.push({ fenetre, avant: retour || document.activeElement, rendusInertes, fermer });
     if (cibleDuFocus) {
         // Deux essais : sur une page encore lente à charger, le premier peut se perdre (vu dans WebKit).
         const essayer = () => {
@@ -903,7 +899,7 @@ function initBurgerMenu() {
         toggle.classList.add('active');
         toggle.innerHTML = '&times;';
         document.documentElement.classList.add('menu-open');
-        ouvrirFenetre(panel, [], close, toggle);
+        ouvrirFenetre(panel, [], close, toggle, closeMenu);
     }
     function closeMenu() {
         panel.classList.remove('open');
@@ -1122,7 +1118,7 @@ function setupCartDrawerHandlers() {
         drawer.classList.add('open');
         backdrop.classList.add('open');
         document.documentElement.classList.add('cart-open');
-        ouvrirFenetre(drawer, [backdrop], closeBtn);
+        ouvrirFenetre(drawer, [backdrop], closeBtn, null, closeDrawer);
     }
     function closeDrawer() {
         drawer.classList.remove('open');
@@ -1309,7 +1305,7 @@ function openEngravingModal() {
     backdrop.classList.add('open');
     const declencheur = document.activeElement && document.activeElement !== document.body
         ? document.activeElement : document.querySelector('button[aria-label="Modifier"]');
-    ouvrirFenetre(modal, [backdrop], input, declencheur);
+    ouvrirFenetre(modal, [backdrop], input, declencheur, closeEngravingModal);
 }
 
 function closeEngravingModal() {

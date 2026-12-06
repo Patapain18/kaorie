@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="version" content="2026-12-06-1627">
+    <meta name="version" content="2026-12-06-1831">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kaorie — Accueil</title>
     <link rel="icon" href="images/logo.png?v=20260922">
@@ -1144,7 +1144,11 @@ html.menu-open, html.menu-open body { overflow: hidden; }
     border-top: 2px solid var(--ink);
     box-shadow: 0 -8px 30px rgba(26, 20, 16, 0.15);
     padding: 24px 36px;
-    z-index: 200;
+    /* Sous le fond sombre des fenêtres (90) depuis le 06/12/2026 : à 200, il
+       restait par-dessus le panneau du panier, inerte, et un toucher sur
+       « Accepter » traversait jusqu'au bouton « Vider le panier » caché
+       dessous. Toujours au-dessus de la barre du bas (60). */
+    z-index: 85;
     transform: translateY(100%);
     transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
     display: flex;
@@ -1155,6 +1159,13 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 }
 .cookie-banner.show {
     transform: translateY(0);
+}
+
+/* Au téléphone, le 📍 (en bas à droite) passait sous le bandeau, haut de
+   192 px, tant qu'on n'avait pas répondu : il remonte au-dessus, puis
+   redescend quand le bandeau part (06/12/2026). */
+@media (max-width: 700px) {
+    body:has(.cookie-banner.show) .location-icon { bottom: 212px; }
 }
 
 .cookie-text {
@@ -1828,7 +1839,7 @@ body.has-video .video-toggle { transform: translateZ(0); }
          dans outils/video), en boucle, muette. Le poster est sa première image.
          Pas d'autoplay : c'est le script qui la lance (section 26), sauf en
          mouvement réduit ou après une pause demandée (06/12/2026). -->
-    <video class="video-bg" muted loop playsinline poster="video/accueil.jpg" preload="auto">
+    <video class="video-bg" muted loop playsinline poster="video/accueil.jpg" preload="auto" tabindex="-1">
         <source src="video/kaorie.mp4" type="video/mp4">
     </video>
     <div class="video-overlay"></div>

@@ -93,8 +93,11 @@
    (le bouton « Ajouter au panier ») impossible à atteindre.
    « Grand écran » = large ET assez haut : un téléphone couché (844 × 390)
    est large mais bas, et le prix et le bouton y sortaient de l'écran sans
-   pouvoir défiler (corrigé le 06/12/2026 ; 1366 × 657 tient, mesuré). */
-@media (min-width: 761px) and (min-height: 650px) {
+   pouvoir défiler (corrigé le 06/12/2026). Mesuré : le bouton tient en
+   entier dès 720 px de haut, ou dès 650 px si la fenêtre fait 1000 px de
+   large ; entre les deux (800 × 660…), il passait à moitié sous la barre
+   du bas, d'où les deux conditions. */
+@media (min-width: 761px) and (min-height: 720px), (min-width: 1000px) and (min-height: 650px) {
     body.has-catalog-bg:not(.has-top-grid),
     body[data-product],
     html:has(body.has-catalog-bg:not(.has-top-grid)),
