@@ -122,6 +122,14 @@ body.has-video .video-toggle { transform: translateZ(0); }
     .video-toggle { top: 112px; right: 18px; }
 }
 
+/* Téléphone couché (écran bas) : le bandeau des cookies commence dès 151 px
+   du haut (480 à 568 px de large), le bouton le mordait de 5 px. Il remonte
+   juste sous l'en-tête (ses boutons finissent à 95 px). Le 📍 vient à sa
+   gauche tant que le bandeau est là (css/common.css). */
+@media (max-width: 700px) and (max-height: 419.98px) {
+    .video-toggle { top: 100px; }
+}
+
 
 /* ======================================================================
    3. HERO (titre principal)

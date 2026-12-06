@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="version" content="2026-12-06-2232">
+    <meta name="version" content="2026-12-06-2306">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Parfum — Kaorie</title>
     <link rel="icon" href="images/logo.png?v=20260922">
@@ -1171,6 +1171,14 @@ html.menu-open, html.menu-open body { overflow: hidden; }
    redescend quand le bandeau part (06/12/2026). */
 @media (max-width: 700px) {
     body:has(.cookie-banner.show) .location-icon { bottom: 212px; }
+}
+/* Écran bas (téléphone couché) : au-dessus du bandeau, il n'y a la place que
+   d'une rangée sous l'en-tête, celle du bouton pause de la vidéo (le bandeau
+   n'existe que sur l'accueil, qui a ce bouton). Monté de 212 px, le 📍 passait
+   sous ce bouton ou sous Compte : il se range à gauche du bouton pause
+   (relecture du 06/12/2026). */
+@media (max-width: 700px) and (max-height: 419.98px) {
+    body:has(.cookie-banner.show) .location-icon { top: 100px; bottom: auto; right: 72px; }
 }
 
 .cookie-text {
