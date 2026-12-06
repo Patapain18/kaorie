@@ -478,7 +478,13 @@ body[data-product="boisson-4"] { background: #fbcce0; }
     }
 }
 
+/* Les miniatures sont de vrais boutons depuis le 06/12/2026 (des <div>
+   cliquables avant : ni le clavier ni un lecteur d'écran ne les
+   atteignaient). On retire ce que le navigateur ajoute à un bouton. */
 .thumb {
+    padding: 0;
+    -webkit-appearance: none;
+    appearance: none;
     width: 75px;
     height: 75px;
     border: 2px solid transparent;

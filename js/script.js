@@ -399,19 +399,26 @@ function initProductDetail(produits, type) {
 
     let basePrice = produits.find(p => p.id === currentId)?.prix || 0;
 
+    /* Les miniatures sont de vrais boutons (corrigé le 06/12/2026) : avant,
+       des <div> cliquables, que ni le clavier ni un lecteur d'écran
+       n'atteignaient. Chacune porte le nom du produit (« Voir Rose
+       Velours ») : `nom` vaut « Parfum » pour les quatre parfums. */
     function renderThumbnails() {
         const thumbContainer = document.getElementById('product-thumbnails');
         if (!thumbContainer) return;
-        thumbContainer.innerHTML = produits.map(p => `
-            <div class="thumb ${p.id === currentId ? 'active' : ''} ${p.img}"
-                 data-id="${p.id}" aria-label="${p.nom}"></div>
-        `).join('');
+        thumbContainer.textContent = '';
 
-        thumbContainer.querySelectorAll('.thumb').forEach(t => {
+        produits.forEach(p => {
+            const t = document.createElement('button');
+            t.type = 'button';
+            t.className = `thumb ${p.img}`;
+            t.dataset.id = p.id;
+            t.setAttribute('aria-label', `Voir ${PRODUCT_NAMES[p.img] || p.nom}`);
             t.addEventListener('click', () => {
-                currentId = parseInt(t.dataset.id);
+                currentId = p.id;
                 render();
             });
+            thumbContainer.appendChild(t);
         });
     }
 
@@ -453,9 +460,13 @@ function initProductDetail(produits, type) {
         imgEl.offsetHeight;
         imgEl.style.animation = '';
 
+        // aria-current : le lecteur d'écran annonce la miniature du produit affiché.
         const thumbs = document.querySelectorAll('.thumb');
         thumbs.forEach(t => {
-            t.classList.toggle('active', parseInt(t.dataset.id) === currentId);
+            const actif = parseInt(t.dataset.id) === currentId;
+            t.classList.toggle('active', actif);
+            if (actif) t.setAttribute('aria-current', 'true');
+            else t.removeAttribute('aria-current');
         });
 
         updatePriceForSize();
