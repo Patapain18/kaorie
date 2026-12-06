@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="version" content="2026-12-06-1954">
+    <meta name="version" content="2026-12-06-2232">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panier — Kaorie</title>
     <link rel="icon" href="images/logo.png?v=20260922">
@@ -805,7 +805,12 @@ html.menu-open, html.menu-open body { overflow: hidden; }
     animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
-.page-title em { color: var(--peach); }
+/* Le titre de Contact (seule page qui a .page-title) : #c4563f, choix de
+   Mathis le 06/12/2026. Le pêche (--peach) ne donnait que 1,90:1 sur la
+   crème ; il faut 3:1 pour un grand titre. Celui-ci fait 4,12:1 sur la
+   crème, et 3,20:1 au téléphone, où le titre passe sur la tache pêche du
+   fond (#fed2c1 selon axe ; #d9664e n'y faisait que 2,55:1). */
+.page-title em { color: #c4563f; }
 
 .cart-backdrop {
     position: fixed;
