@@ -1515,6 +1515,60 @@ if (document.readyState === 'loading') {
     initButtonClickPop();
 }
 
+
+/* ======================================================================
+   26. VIDÉO DE L'ACCUEIL (06/12/2026)
+   Elle ne démarre pas en mouvement réduit (elle reste sur sa première
+   image), et un bouton la met en pause pour tout le monde (WCAG 2.2.2).
+   Une pause demandée tient le temps de la visite (sessionStorage).
+   =================================================================== */
+
+function initVideoAccueil() {
+    const video = document.querySelector('.video-bg');
+    const bouton = document.getElementById('video-toggle');
+    if (!video || !bouton) return;
+
+    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function majBouton() {
+        bouton.classList.toggle('en-pause', video.paused);
+        bouton.setAttribute('aria-label', video.paused ? 'Lancer la vidéo' : 'Mettre la vidéo en pause');
+    }
+
+    function lancer() {
+        // Le navigateur peut refuser (économie d'énergie sur iPhone) : le bouton le montre.
+        video.play().catch(majBouton);
+    }
+
+    video.addEventListener('play', majBouton);
+    video.addEventListener('pause', majBouton);
+
+    bouton.addEventListener('click', () => {
+        if (video.paused) {
+            sessionStorage.removeItem('kaorieVideoPause');
+            lancer();
+        } else {
+            sessionStorage.setItem('kaorieVideoPause', '1');
+            video.pause();
+        }
+    });
+
+    // Si « réduire les animations » s'allume pendant la visite.
+    reduit.addEventListener?.('change', (e) => {
+        if (e.matches) video.pause();
+    });
+
+    bouton.hidden = false;
+    if (!reduit.matches && !sessionStorage.getItem('kaorieVideoPause')) lancer();
+    majBouton();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initVideoAccueil);
+} else {
+    initVideoAccueil();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     updateCartCount();
 });

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="version" content="2026-12-06-1554">
+    <meta name="version" content="2026-12-06-1601">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kaorie — Accueil</title>
     <link rel="icon" href="images/logo.png?v=20260922">
@@ -1496,6 +1496,46 @@ body.has-video .location-icon { transform: translateZ(0); }
     animation: fadeIn 1.2s 0.3s ease-out both;
 }
 
+/* Le bouton pause de la vidéo (06/12/2026). Sous le 📍, dans le même verre
+   mais neutre, et immobile : un contrôle reste sobre. La vidéo ne démarre
+   pas en mouvement réduit, et chacun peut l'arrêter (WCAG 2.2.2). Le script
+   l'affiche (il est `hidden` dans la page : sans script, il ne servirait à
+   rien). */
+.video-toggle {
+    position: fixed;
+    right: 31px;            /* centré sous le 📍 (46 px de large, à 30 px du bord) */
+    top: 158px;
+    z-index: 99;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(24px) saturate(200%);
+    -webkit-backdrop-filter: blur(24px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    transition: background var(--transition-fast);
+}
+.video-toggle[hidden] { display: none; }
+@media (hover: hover) {
+    .video-toggle:hover { background: rgba(255, 255, 255, 0.65); }
+}
+.video-toggle svg { width: 18px; height: 18px; fill: currentColor; }
+.video-toggle .icone-lecture,
+.video-toggle.en-pause .icone-pause { display: none; }
+.video-toggle.en-pause .icone-lecture { display: block; }
+body.has-video .video-toggle { transform: translateZ(0); }
+
+@media (max-width: 700px) {
+    /* Au téléphone, le 📍 descend en bas, où le bandeau des cookies (192 px
+       de haut) le recouvre tant qu'on n'a pas répondu : le bouton reste en
+       haut, centré sous le bouton Compte (40 px, à 20 px du bord, bas à 95 px). */
+    .video-toggle { top: 112px; right: 18px; }
+}
+
 
 /* ======================================================================
    3. HERO (titre principal)
@@ -1775,8 +1815,10 @@ body.has-video .location-icon { transform: translateZ(0); }
     </div>
 
     <!-- La vidéo de fond : sept plans de faune tropicale (Pexels, montage
-         dans outils/video), en boucle, muette. Le poster est sa première image. -->
-    <video class="video-bg" autoplay muted loop playsinline poster="video/accueil.jpg" preload="auto">
+         dans outils/video), en boucle, muette. Le poster est sa première image.
+         Pas d'autoplay : c'est le script qui la lance (section 26), sauf en
+         mouvement réduit ou après une pause demandée (06/12/2026). -->
+    <video class="video-bg" muted loop playsinline poster="video/accueil.jpg" preload="auto">
         <source src="video/kaorie.mp4" type="video/mp4">
     </video>
     <div class="video-overlay"></div>
@@ -1810,7 +1852,13 @@ body.has-video .location-icon { transform: translateZ(0); }
          ============================================================ -->
     <a href="localisation.html" class="location-icon" aria-label="Localisation">&#128205;</a>
 
-    
+    <!-- Bouton pause de la vidéo (06/12/2026), affiché par le script -->
+    <button type="button" class="video-toggle" id="video-toggle" aria-label="Mettre la vidéo en pause" hidden>
+        <svg class="icone-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <svg class="icone-lecture" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+    </button>
+
+
     <!-- ============================================================
          CONTENU PRINCIPAL (main)
          ============================================================ -->
