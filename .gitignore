@@ -4,3 +4,7 @@ outils/rendus/
 __pycache__/
 # les pages intermédiaires des étiquettes (se refont)
 outils/etiquettes/sortie/*.html
+# les fichiers de secrets (ce Mac les ignore déjà, pas forcément l'ordinateur de celui qui clone)
+.env
+.env.*
+!.env.example
